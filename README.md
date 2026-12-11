@@ -10,8 +10,9 @@
 <p>Works with Claude, Cursor, coding agents, and any MCP-compatible client.</p>
 
 <p>
-  <strong>Free monthly allowance on every account</strong> — sign up, add your API key, and the
-  first 200 calls a month are on us. <a href="#free-tier-whats-included">What's included</a>
+  <strong>Free monthly allowance</strong> — once your 2Captcha account has had its first top-up,
+  10,000 credits a month are on us, including up to 200 browser renders.
+  <a href="#free-tier-whats-included">What's included</a>
 </p>
 
 <p>
@@ -69,33 +70,39 @@ Two deployment options: the **hosted remote server** (one URL, no installation) 
 
 ## Free tier: what's included
 
-Signing up for 2Captcha is free, and an account comes with a monthly allowance on this server:
-**200 calls or $0.50 of measured spend per 30 days**, whichever comes first, across the **whole**
-tool surface — scraping, marketplace parsing, structured extraction, batch jobs, the browser tools
-and CAPTCHA solving. No card, no separate plan, no feature gating.
+Every 2Captcha account that has had **at least one top-up** gets a monthly allowance on this
+server:
 
-The window is rolling rather than calendar-monthly, so capacity returns continuously instead of
-everyone's quota resetting on the 1st.
+- **10,000 credits per calendar month** (about $1.00 at list price), across scraping, search,
+  marketplace parsing, structured extraction, batch jobs and the browser tools;
+- of which **up to 200 browser renders** for the browser tools.
 
-The allowance is metered **per account**, which is why a credential is required: the identity is
-what it is counted against. There is no anonymous mode — an IP address is not an identity, and a
-free tier keyed to one is a free tier keyed to a proxy pool.
+What a call costs depends on what it took: a page fetch is 12 credits (so ~830 free fetches a
+month), a search 1.5 and a browser render 40. `get_account` shows what the allowance has absorbed
+so far, and `include_meta: true` on the parsing tools reports the price of each call.
+
+CAPTCHA solves are not part of the allowance — they are charged to your 2Captcha balance at the
+normal 2Captcha price, exactly as they would be through the 2Captcha API.
 
 `get_account` reports what is left, so an agent can plan around the limit instead of discovering it
-as a failure halfway through a task:
+halfway through a task:
 
 ```json
-{"tenant": "2captcha:8f14e45fceea167a",
- "free_tier": {"allowance": {"max_calls": 200, "calls": 12, "remaining_calls": 188,
-                             "max_spend_usd": 0.5, "remaining_spend_usd": 0.4871,
-                             "window_hours": 720}}}
+{"tenant": "2captcha:12345678",
+ "free_tier": {"entitled": true,
+               "allowance": {"window": "this calendar month", "resets_at": "2027-01-01T00:00:00+00:00",
+                             "unit": "credits", "max_spend_usd": 10000.0, "remaining_spend_usd": 9982.0},
+               "renders":   {"window": "this calendar month", "unit": "renders",
+                             "max_spend_usd": 200.0, "remaining_spend_usd": 197.0},
+               "exhausted_behaviour": "falls through to your 2captcha balance"}}
 ```
 
-Nothing else on this server bills per call: CAPTCHA solves are charged to your 2Captcha balance as
-they always were, and `include_meta: true` reports what any call actually cost. So when the
-allowance runs out, calls are refused until the window refills — the message says so, and says the
-operator can raise it. Need more than the allowance? Talk to the operator; on the hosted service
-that is [2Captcha support](https://2captcha.com/support).
+(The `*_spend_usd` field names are historical: in these two blocks they hold credits and renders,
+as `unit` says.)
+
+When the allowance runs out, calls are paid from your 2Captcha balance at the same rates, and a
+call needs at least **$0.25** on the balance to start. Until an account qualifies, `get_account`
+says so (`"entitled": false`) and every call is paid from the balance on the same terms.
 
 ---
 
@@ -110,7 +117,7 @@ URL:    https://mcp.2captcha.com/mcp
 Header: Authorization: Bearer YOUR_API_TOKEN
 ```
 
-Your token is your **2Captcha API key** ([account settings](https://2captcha.com/setting)) or the bearer token your server operator issued. Signing up is free and brings the [monthly allowance](#free-tier-whats-included) with it.
+Your token is your **2Captcha API key** ([account settings](https://2captcha.com/setting)) or the bearer token your server operator issued. Signing up is free; the [monthly allowance](#free-tier-whats-included) starts after your first top-up.
 
 ### Local server via npx
 
@@ -137,8 +144,8 @@ The local server mirrors the hosted tool surface over stdio — use it with clie
 Every client below needs the same two things: the command `npx @2captcha/mcp` with `API_TOKEN` in
 its environment, or — where the client speaks HTTP — the hosted URL plus an
 `Authorization: Bearer` header. Get a token at
-[2captcha.com/setting](https://2captcha.com/setting); signing up is free and brings the
-[monthly allowance](#free-tier-whats-included) with it.
+[2captcha.com/setting](https://2captcha.com/setting); signing up is free, and the
+[monthly allowance](#free-tier-whats-included) starts after your first top-up.
 
 <details>
 <summary><b>Claude Code</b></summary>
@@ -772,7 +779,7 @@ Set `GROUPS=browser_full` for the complete 23-tool surface — adding history (`
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
-| `API_TOKEN` | **yes** | — | Your 2Captcha API key, or the bearer token your server operator issued. Signing up is free and includes the [monthly allowance](#free-tier-whats-included) |
+| `API_TOKEN` | **yes** | — | Your 2Captcha API key, or the bearer token your server operator issued. The [monthly allowance](#free-tier-whats-included) starts after your account's first top-up |
 | `GROUPS` | no | `parsing,batch,captcha` | Comma-separated tool groups (see above): `browser` adds the 11 login tools, `browser_full` all 23, `all` disables filtering |
 | `TOOLS` | no | — | Comma-separated individual tool names to enable |
 | `MCP_URL` | no | `https://mcp.2captcha.com/mcp` | The remote MCP endpoint — set it for a self-hosted server |
@@ -821,7 +828,7 @@ This package is a thin stdio bridge to the remote service: tool schemas are fetc
 
 Costs are metered server-side against your token: scraping spends proxy/browser resources, `solve_captcha` spends one solve per call, and the LLM extraction in `parse_marketplace`/`extract` bills your own LLM key when you have one vaulted (BYOK), the server default otherwise. Pass `include_meta: true` to the parsing tools to see exactly what a call spent — this service is the only one that reports the price of a call to the agent making it, rather than only in a dashboard afterwards.
 
-The [free-tier allowance](#free-tier-whats-included) runs on that same meter, keyed to your account over its own 30-day window — which is why `get_account` can tell you exactly how many calls and how much spend you have left.
+The [free-tier allowance](#free-tier-whats-included) runs on that same meter, keyed to your account per calendar month — which is why `get_account` can tell you exactly how many credits and renders you have left.
 
 ---
 
@@ -831,18 +838,24 @@ The [free-tier allowance](#free-tier-whats-included) runs on that same meter, ke
 
 Set `API_TOKEN` in the `env` block of your client config to your 2Captcha API key ([account
 settings](https://2captcha.com/setting)). The free allowance is metered per account, so it needs
-the credential — signing up is free.
+the credential.
 
 ### "Authentication to … failed"
 
 The server rejected the token. Check for whitespace, and confirm which credential your deployment accepts (2Captcha API key vs. an operator-issued token).
 
-### "has used N of N calls allowed per 720h"
+### "2captcha balance is $X, below the $0.25 required to start a call"
 
-Your account's [monthly allowance](#free-tier-whats-included) is spent. The window is rolling, so
-capacity returns as older calls age out; `get_account` shows how much is left and when. On a
-self-hosted server the operator raises `WEBPARSE_FREE_TIER_MAX_CALLS` /
-`WEBPARSE_FREE_TIER_MAX_SPEND_USD`, or exempts the account entirely.
+The call was not covered by the [free allowance](#free-tier-whats-included) — either the account
+has not had its first top-up yet (`get_account` shows `"entitled": false`), or this month's credits
+or renders are spent — so it is paid from your balance, and the balance is under the minimum a
+call needs to start. Top up at [2captcha.com](https://2captcha.com) and retry.
+
+### "has used N of N calls allowed …"
+
+On a self-hosted server with billing switched off there is no balance to fall through to, so a
+spent allowance is a refusal until next month. The operator raises
+`WEBPARSE_FREE_TIER_MAX_CREDITS` / `WEBPARSE_FREE_TIER_MAX_RENDERS`, or exempts the account.
 
 ### "is outside this server's allowance, which covers: …"
 
