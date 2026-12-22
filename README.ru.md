@@ -39,6 +39,8 @@
 <p><a href="README.md">English</a> • <b>Русский</b></p>
 
 </div>
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-2captcha-2captcha-mcp-bbdd22da/badge.svg)](https://www.tensorblock.co/mcp/servers/github-2captcha-2captcha-mcp-bbdd22da)
+
 
 > [!IMPORTANT]
 > Официальный пакет 2Captcha MCP — **`@2captcha/mcp`** (публикуется в npm-организации [@2captcha](https://www.npmjs.com/org/2captcha)). Пакет `2captcha-mcp` без скоупа **не имеет отношения к 2Captcha** — не вводите в него свой API-ключ.
