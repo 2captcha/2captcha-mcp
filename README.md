@@ -39,6 +39,8 @@
 <p><b>English</b> • <a href="README.ru.md">Русский</a></p>
 
 </div>
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-2captcha-2captcha-mcp-bbdd22da/badge.svg)](https://www.tensorblock.co/mcp/servers/github-2captcha-2captcha-mcp-bbdd22da)
+
 
 
 https://github.com/user-attachments/assets/884d89a8-3a73-495b-9649-dca282a70369
